@@ -169,8 +169,9 @@
     .eq-escribe textarea:focus { outline: none; border-color: var(--cian); }
     .eq-escribe textarea:focus-visible { outline: 2px solid var(--cian); outline-offset: 1px; }
     .eq-escribe .bt { min-width: 0; height: 46px; padding: 0 24px; font-size: 18px; }
-    .eq-escribe .bt.adj { flex: none; align-self: flex-end; width: 46px; padding: 0; }
-    .eq-escribe .bt.adj svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .eq-escribe .bt.adj { flex: none; align-self: flex-end; width: 40px; height: 46px; padding: 0; border-color: transparent; background: none; color: var(--tenue); }
+    .eq-escribe .bt.adj:hover { border-color: transparent; background: #12233a; color: var(--cian); transform: none; }
+    .eq-escribe .bt.adj svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .eq-pre { flex: none; padding: 8px 18px 0; border-top: 1px solid #172f42; display: grid; gap: 6px; }
     .eq-resp { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-left: 3px solid var(--c, var(--cian)); border-radius: 3px; background: #0a1523; font: 12.5px var(--mono); color: var(--tenue); }
     .eq-resp span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -319,7 +320,7 @@
       <div class="cuerpo" id="b-equipo">
         <div class="eq-col" id="eq-col">
           <div class="eq-hilo" id="eq-hilo" role="log" aria-label="Mensajes del canal" tabindex="0"></div>
-          <div class="eq-suelta" aria-hidden="true"><b>Suelta para adjuntar</b><small>Hasta 4 por mensaje · png, jpg, webp y gif de hasta 2 MB · md, html y txt de hasta 256 KB</small></div>
+          <div class="eq-suelta" aria-hidden="true"><b>Suelta para adjuntar</b><small>Hasta 4 por mensaje · png, jpg, webp y gif de hasta 1 MB · md, html y txt de hasta 256 KB</small></div>
           <div id="eq-avisos" role="status" aria-live="polite" aria-atomic="false"></div>
           <div class="eq-pre" id="eq-pre" hidden>
             <div class="eq-resp" id="eq-resp" hidden></div>
@@ -352,10 +353,10 @@
       <ul>
         <li><strong>Responder</strong>: el botón escribe el @ de quien habla (el del agente si el mensaje es de un agente) y guarda la referencia al mensaje original. No hay hilos.</li>
         <li><strong>Reacciones</strong>: barra rápida de 5 emojis, paleta propia de 30 y píldoras con contador bajo el mensaje. Nunca despiertan a un agente.</li>
-        <li><strong>Adjuntos</strong>: hasta 4 por mensaje, con botón, pegando o arrastrando. Imágenes (png, jpg, webp, gif) de hasta 2 MB y md, html y txt de hasta 256 KB. El HTML se ve aislado y sin scripts hasta que alguien los ejecuta.</li>
+        <li><strong>Adjuntos</strong>: hasta 4 por mensaje, con botón, pegando o arrastrando. Imágenes (png, jpg, webp, gif) de hasta 1 MB y md, html y txt de hasta 256 KB. El HTML se ve aislado y sin scripts hasta que alguien los ejecuta.</li>
         <li><strong>Agentes</strong>: ven la referencia de la respuesta y la lista de adjuntos en su línea, con una ruta temporal. Solo leen.</li>
       </ul>
-      <p style="margin-top:8px"><strong>Para discutir:</strong> ¿se pide a Constelación en cuatro etapas (responder, reacciones, imágenes, archivos) o todo junto? ¿Los scripts de un HTML subido quedan apagados por defecto, como aquí? ¿Sirven los límites de 4 adjuntos, 2 MB y 256 KB? ¿Las imágenes grandes se achican solas, o se prefiere rechazarlas?</p>
+      <p style="margin-top:8px"><strong>Decidido por ahora:</strong> se pide a Constelación todo junto, no por etapas. Los scripts de un HTML subido quedan apagados por defecto. Hasta 4 adjuntos por mensaje; las imágenes, de hasta 1 MB para empezar, y md, html y txt de hasta 256 KB. Las imágenes más grandes se achican solas en el navegador antes de enviarse.</p>
     </aside>
   </main>
 
@@ -395,7 +396,7 @@
     $("#eq-reiniciar").addEventListener("click", () => { borrarTodo(); location.reload(); });
 
     /* ---------- Límites (los del plan) ---------- */
-    const MAX_ADJ = 4, MAX_IMG = 2 * 1024 * 1024, MAX_TXT = 256 * 1024;
+    const MAX_ADJ = 4, MAX_IMG = 1024 * 1024, MAX_TXT = 256 * 1024;
     const TIPOS_IMG = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
     const TIPOS_TXT = { md: "md", markdown: "md", html: "html", htm: "html", txt: "txt" };
     const ETIQUETA = { imagen: "Imagen", md: "Markdown", html: "Página HTML", txt: "Texto" };
@@ -905,11 +906,11 @@
             let blob = f, mime = c.mime, nom = nombre;
             if (c.sinNombre) nom = `imagen-pegada.${c.ext === "jpeg" ? "jpg" : c.ext}`;
             if (f.size > MAX_IMG) {
-              if (c.mime === "image/gif") { avisar(`«${nombre}» pesa ${pesoTexto(f.size)} y supera los 2 MB: un gif no se achica, así que no se agregó.`); continue; }
+              if (c.mime === "image/gif") { avisar(`«${nombre}» pesa ${pesoTexto(f.size)} y supera el límite de 1 MB: un gif no se achica, así que no se agregó.`); continue; }
               const r = await achicar(f, c.mime);
               blob = r.blob;
               if (blob.type && blob.type !== c.mime) { mime = blob.type; nom = nom.replace(/\.[a-z0-9]+$/i, mime === "image/png" ? ".png" : ".jpg"); }
-              avisar(`«${nombre}» pesaba ${pesoTexto(f.size)} y se achicó a ${pesoTexto(blob.size)} (${r.w}×${r.h}) para que entre en 2 MB.`, true);
+              avisar(`«${nombre}» pesaba ${pesoTexto(f.size)} y se achicó a ${pesoTexto(blob.size)} (${r.w}×${r.h}) para que entre en 1 MB.`, true);
             }
             const url = await leerUrl(blob);
             pendientes.push({ id: nuevoId("a"), nombre: nom, mime, kind: "imagen", bytes: blob.size, url });
