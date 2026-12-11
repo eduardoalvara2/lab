@@ -169,7 +169,8 @@
     .eq-escribe textarea:focus { outline: none; border-color: var(--cian); }
     .eq-escribe textarea:focus-visible { outline: 2px solid var(--cian); outline-offset: 1px; }
     .eq-escribe .bt { min-width: 0; height: 46px; padding: 0 24px; font-size: 18px; }
-    .eq-escribe .bt.adj { padding: 0 12px; font-size: 20px; }
+    .eq-escribe .bt.adj { flex: none; align-self: flex-end; width: 46px; padding: 0; }
+    .eq-escribe .bt.adj svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .eq-pre { flex: none; padding: 8px 18px 0; border-top: 1px solid #172f42; display: grid; gap: 6px; }
     .eq-resp { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-left: 3px solid var(--c, var(--cian)); border-radius: 3px; background: #0a1523; font: 12.5px var(--mono); color: var(--tenue); }
     .eq-resp span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -326,7 +327,7 @@
             <div class="eq-cuenta eq-proc" id="eq-proc" role="status" hidden>Procesando adjuntos… el envío se habilita al terminar.</div>
           </div>
           <div class="eq-escribe">
-            <button type="button" class="bt adj" id="eq-adjuntar" aria-label="Adjuntar archivos" title="Adjuntar archivos (o pega, o arrastra)"><span aria-hidden="true">+</span></button>
+            <button type="button" class="bt adj" id="eq-adjuntar" aria-label="Adjuntar archivos" title="Adjuntar archivos (o pega, o arrastra)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
             <input type="file" id="eq-archivos" multiple accept=".png,.jpg,.jpeg,.webp,.gif,.md,.markdown,.html,.htm,.txt" hidden aria-label="Elegir archivos para adjuntar" tabindex="-1">
             <textarea id="eq-texto" rows="1" maxlength="2000" aria-label="Mensaje para el equipo" aria-autocomplete="list" aria-controls="eq-menciona" placeholder="Escribe al equipo… @nombre para llamar a alguien"></textarea>
             <button type="button" class="bt principal" id="eq-enviar" data-canal="equipo">Enviar</button>
